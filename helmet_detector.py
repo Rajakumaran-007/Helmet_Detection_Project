@@ -1,16 +1,20 @@
 import cv2
 import math
+from pathlib import Path
 from ultralytics import YOLO
 
 # Load YOLO model with custom weights
-yolo_model = YOLO("Weights/best.pt")
+project_dir = Path(__file__).resolve().parent
+yolo_model = YOLO(str(project_dir / "weights" / "best.pt"))
 
 # Define class names
 class_labels = ['With Helmet', 'Without Helmet']
 
 # Load the image
-image_path = "Media/ak_rider.jpg"
+image_path = str(project_dir / "media" / "BikesHelmets80_png_jpg.rf.a112f57fed2c1f3d72c2caf4d9c24180.jpg")
 img = cv2.imread(image_path)
+if img is None:
+    raise FileNotFoundError(f"Could not read image: {image_path}")
 
 # Perform object detection
 results = yolo_model(img)
