@@ -1,14 +1,19 @@
 import cv2
 import math
+import sys
+from pathlib import Path
 import cvzone
 from ultralytics import YOLO
 
-# Initialize video capture
-video_path = "Media/traffic_2.mp4"
-cap = cv2.VideoCapture(video_path)
+# Initialize video capture. Pass a video path as an argument, or use the webcam.
+project_dir = Path(__file__).resolve().parent
+video_source = sys.argv[1] if len(sys.argv) > 1 else 0
+cap = cv2.VideoCapture(video_source)
+if not cap.isOpened():
+    raise RuntimeError(f"Could not open video source: {video_source}")
 
 # Load YOLO model with custom weights
-model = YOLO("Weights/best.pt")
+model = YOLO(str(project_dir / "weights" / "best.pt"))
 
 # Define class names
 classNames = ['With Helmet', 'Without Helmet']
@@ -19,6 +24,8 @@ classNames = ['With Helmet', 'Without Helmet']
 
 while True:
     success, img = cap.read()
+    if not success:
+        break
     results = model(img, stream=True)
     for r in results:
         boxes = r.boxes
@@ -36,3 +43,6 @@ while True:
     cv2.imshow("Image", img)
     if cv2.waitKey(1) & 0xFF == ord('q'):
         break
+
+cap.release()
+cv2.destroyAllWindows()
